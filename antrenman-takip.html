@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Antrenman Takip</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --bg:#0f0f0f; --surface:#1a1a1a; --surface2:#222;
+  --border:#2a2a2a; --accent:#e8ff47; --accent2:#ff6b35;
+  --blue:#4a9eff; --green:#4ade80; --text:#f0f0f0; --muted:#888; --dim:#444;
+}
+body { background:var(--bg); color:var(--text); font-family:-apple-system,sans-serif; padding:12px; padding-bottom:90px; }
+.wrap { max-width:500px; margin:0 auto; }
+.hdr { display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:14px; }
+.hdr-t { font-size:18px; font-weight:700; }
+.hdr-s { font-size:11px; color:var(--muted); margin-top:2px; }
+.badge { background:rgba(232,255,71,.1); border:1px solid var(--accent); color:var(--accent); padding:6px 12px; border-radius:20px; font-size:12px; font-weight:700; cursor:pointer; }
+.tabs { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:14px; }
+.tab { padding:10px 6px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--muted); font-size:12px; font-weight:600; cursor:pointer; text-align:center; }
+.tab.on { background:rgba(232,255,71,.1); border-color:var(--accent); color:var(--accent); }
+.timers { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+.tc { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px; text-align:center; }
+.tl { font-size:10px; color:var(--muted); text-transform:uppercase; margin-bottom:4px; }
+.td { font-size:28px; font-weight:700; color:var(--accent); font-family:monospace; margin-bottom:8px; }
+.tbs { display:flex; gap:4px; justify-content:center; }
+.tb { padding:5px 10px; border:1px solid var(--border); border-radius:5px; background:var(--surface2); color:var(--text); font-size:10px; font-weight:600; cursor:pointer; }
+.slider { width:100%; margin:6px 0 8px; }
+.cal-bar { background:rgba(74,222,128,.08); border:1px solid rgba(74,222,128,.2); border-radius:10px; padding:10px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; }
+.cal-lbl { font-size:11px; color:var(--muted); text-transform:uppercase; }
+.cal-num { font-size:24px; font-weight:700; color:var(--green); font-family:monospace; }
+.prog { background:rgba(74,158,255,.08); border:1px solid rgba(74,158,255,.2); border-radius:10px; padding:10px 12px; margin-bottom:14px; font-size:11px; color:var(--blue); line-height:1.6; }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:12px; margin-bottom:10px; overflow:hidden; }
+.card.done { border-color:rgba(74,222,128,.3); }
+.ch { display:flex; align-items:center; gap:10px; padding:12px 12px 0; }
+.cnum { width:24px; height:24px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); font-size:11px; font-weight:700; color:var(--muted); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.card.done .cnum { background:var(--green); border-color:var(--green); color:#000; }
+.ci { flex:1; min-width:0; }
+.cn { font-size:13px; font-weight:600; }
+.ca { font-size:10px; color:var(--muted); margin-top:1px; }
+.ctags { display:flex; gap:4px; flex-wrap:wrap; margin-top:4px; }
+.tag { font-size:9px; padding:2px 6px; border-radius:10px; font-weight:600; }
+.tm { background:rgba(232,255,71,.1); color:var(--accent); border:1px solid rgba(232,255,71,.2); }
+.ts { background:rgba(255,107,53,.1); color:var(--accent2); border:1px solid rgba(255,107,53,.2); }
+.tp { background:rgba(74,158,255,.1); color:var(--blue); border:1px solid rgba(74,158,255,.2); }
+.cbox { text-align:right; flex-shrink:0; min-width:50px; }
+.cbox-n { font-size:20px; font-weight:700; color:var(--green); font-family:monospace; line-height:1; }
+.cbox-l { font-size:9px; color:var(--muted); text-transform:uppercase; }
+.vrow { padding:6px 12px 0; }
+.vlink { font-size:11px; color:var(--accent); text-decoration:none; }
+.inp-row { display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:10px 12px 0; }
+.ig { display:flex; flex-direction:column; gap:3px; }
+.il { font-size:9px; color:var(--muted); text-transform:uppercase; }
+.inp { padding:7px 8px; border:1px solid var(--border); border-radius:6px; background:var(--surface2); color:var(--text); font-size:13px; font-weight:600; width:100%; }
+.inp:focus { outline:none; border-color:var(--accent); }
+.sets { padding:8px 12px 0; }
+.sr { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.sl { font-size:11px; color:var(--muted); width:40px; flex-shrink:0; }
+.sb { flex:1; padding:7px; border:1px solid var(--border); border-radius:6px; background:var(--surface2); color:var(--muted); font-size:11px; font-weight:600; cursor:pointer; text-align:center; }
+.sb.on { background:var(--green); border-color:var(--green); color:#000; }
+.sc { font-size:11px; color:var(--green); font-family:monospace; width:60px; text-align:right; flex-shrink:0; }
+.hist { margin:8px 12px 0; border-top:1px solid var(--border); padding-top:8px; }
+.hl { font-size:10px; color:var(--muted); text-transform:uppercase; margin-bottom:6px; display:flex; justify-content:space-between; }
+.htgl { font-size:10px; color:var(--accent); cursor:pointer; background:none; border:none; }
+.hlist { display:none; }
+.hlist.open { display:block; }
+.he { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid var(--border); font-size:11px; }
+.he:last-child { border-bottom:none; }
+.hd { color:var(--muted); }
+.hv { font-weight:600; }
+.hempty { font-size:11px; color:var(--dim); font-style:italic; padding:4px 0; }
+.note { margin:8px 12px 12px; }
+.noteinp { width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:6px; background:var(--surface2); color:var(--text); font-size:11px; font-family:inherit; min-height:32px; }
+.noteinp:focus { outline:none; border-color:var(--accent); }
+.fin { width:100%; padding:14px; background:var(--accent); color:#000; border:none; border-radius:10px; font-size:14px; font-weight:700; cursor:pointer; margin-top:16px; }
+.page { display:none; }
+.page.on { display:block; }
+.wi { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:8px; }
+.wih { display:flex; justify-content:space-between; margin-bottom:6px; }
+.wid { font-size:12px; font-weight:600; color:var(--accent); }
+.wit { font-size:11px; color:var(--muted); }
+.wie { font-size:11px; color:var(--muted); line-height:1.7; }
+.si { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:8px; }
+.sin { font-size:13px; font-weight:600; margin-bottom:8px; }
+.sr2 { display:flex; justify-content:space-between; font-size:11px; padding:3px 0; border-bottom:1px solid var(--border); }
+.sr2:last-child { border-bottom:none; }
+.sl2 { color:var(--muted); }
+.sv { font-weight:600; color:var(--accent); }
+.empty { text-align:center; color:var(--muted); font-size:13px; padding:40px 0; }
+.bot { position:fixed; bottom:0; left:0; right:0; background:var(--surface); border-top:1px solid var(--border); padding:10px 16px; display:flex; justify-content:space-between; align-items:center; z-index:100; }
+.bl { font-size:10px; color:var(--muted); }
+.bv { font-size:13px; font-weight:700; color:var(--accent); }
+.swb { padding:8px 14px; background:var(--accent); color:#000; border:none; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div><div class="hdr-t">💪 Antrenman</div><div class="hdr-s" id="dt"></div></div>
+    <div class="badge" id="sb" onclick="switchS()">Seans A</div>
+  </div>
+  <div class="tabs">
+    <div class="tab on" onclick="showT('w')">Antrenman</div>
+    <div class="tab" onclick="showT('h')">Geçmiş</div>
+    <div class="tab" onclick="showT('s')">İstatistik</div>
+  </div>
+  <div id="wt">
+    <div class="timers">
+      <div class="tc">
+        <div class="tl">Antrenman</div>
+        <div class="td" id="wtime">0:00</div>
+        <div class="tbs"><div class="tb" onclick="togW()">▶/⏸</div><div class="tb" onclick="rstW()">↺</div></div>
+      </div>
+      <div class="tc">
+        <div class="tl">Dinlenme (<span id="rl">90</span>sn)</div>
+        <div class="td" id="rtime">1:30</div>
+        <input type="range" min="30" max="150" value="90" class="slider" oninput="setR(this.value)">
+        <div class="tbs"><div class="tb" onclick="startR()">Başla</div><div class="tb" onclick="rstR()">↺</div></div>
+      </div>
+    </div>
+    <div class="cal-bar">
+      <div><div class="cal-lbl">Toplam Yakılan</div><div style="font-size:10px;color:var(--muted)">Tamamlanan setler</div></div>
+      <div><div class="cal-num" id="totcal">0</div><div style="font-size:10px;color:var(--muted);text-align:right">kcal</div></div>
+    </div>
+    <div class="prog"><strong>Double Progression:</strong> 3 sette 12 tekrarı tamamlarsan → sonraki seansta 2.5 kg artır.</div>
+    <div id="exlist"></div>
+    <button class="fin" onclick="finish()">✓ Antrenmanı Tamamla ve Kaydet</button>
+  </div>
+  <div id="ht" class="page"><div id="hc"></div></div>
+  <div id="st" class="page"><div id="sc"></div></div>
+</div>
+<div class="bot">
+  <div><div class="bl">Sonraki Seans</div><div class="bv" id="ns">—</div></div>
+  <button class="swb" onclick="switchS()">Değiştir</button>
+</div>
+
+<script>
+const KG = 125;
+const MET = {bench_press:5,lat_pulldown:4.5,cable_row_a:4.5,biceps_curl_a:3.5,leg_press_a:5,plank_a:4,shoulder_press:4.5,lateral_raise:3,incline_press:5,triceps_pushdown:3.5,hammer_curl:3.5,leg_curl:4.5,roman_chair:4,plank_b:4};
+
+function calPerSet(id, w, r) {
+  const m = MET[id]||4;
+  const reps = r||12;
+  // Set süresi tekrara göre değişir (her tekrar ~3 saniye)
+  const duration = reps * 3;
+  const baseCal = Math.round(m * KG * (duration/3600));
+  // Ağırlık bonusu
+  const weightBonus = Math.round(baseCal * ((w||0) / 200));
+  return baseCal + weightBonus;
+}
+
+const S = {
+  A:{label:'Seans A',ex:[
+    {id:'bench_press',n:'Chest Press (Makine)',a:'Alt: Dumbbell bench press',m:['Göğüs','Triceps'],s:3,r:12,w:20,v:'https://www.youtube.com/results?search_query=chest+press+machine+form'},
+    {id:'lat_pulldown',n:'Lat Pulldown',a:'Geniş tutuş, önden çek',m:['Sırt','Biceps'],s:3,r:12,w:26,v:'https://www.youtube.com/results?search_query=lat+pulldown+form'},
+    {id:'cable_row_a',n:'Kablo Rowing',a:'Alt: Dumbbell row',m:['Orta Sırt','Biceps'],s:3,r:12,w:26,v:'https://www.youtube.com/results?search_query=seated+cable+row+form'},
+    {id:'biceps_curl_a',n:'Dumbbell Biceps Curl',a:'Alt: Kablo curl',m:['Biceps'],s:3,r:12,w:7.5,v:'https://www.youtube.com/results?search_query=dumbbell+curl+form'},
+    {id:'leg_press_a',n:'Leg Press',a:'Hafif ağırlık, yüksek tekrar',m:['Quadriceps','Hamstring'],s:2,r:15,w:100,v:'https://www.youtube.com/results?search_query=leg+press+form'},
+    {id:'plank_a',n:'Plank',a:'Ön plank, dirsek üstünde',m:['Core'],s:3,r:30,w:0,v:'https://www.youtube.com/results?search_query=plank+form'}
+  ]},
+  B:{label:'Seans B',ex:[
+    {id:'shoulder_press',n:'Dumbbell Omuz Press',a:'Alt: Smith Machine overhead',m:['Omuz','Triceps'],s:3,r:12,w:14,v:'https://www.youtube.com/results?search_query=dumbbell+shoulder+press+form'},
+    {id:'lateral_raise',n:'Lateral Raise',a:'Alt: Kablo lateral raise',m:['Yan Omuz'],s:3,r:15,w:8,v:'https://www.youtube.com/results?search_query=lateral+raise+form'},
+    {id:'incline_press',n:'İncline Dumbbell Press',a:'Alt: İncline makine press',m:['Üst Göğüs'],s:3,r:12,w:16,v:'https://www.youtube.com/results?search_query=incline+dumbbell+press+form'},
+    {id:'triceps_pushdown',n:'Triceps Pushdown',a:'Alt: Dumbbell kickback',m:['Triceps'],s:3,r:12,w:20,v:'https://www.youtube.com/results?search_query=triceps+pushdown+form'},
+    {id:'hammer_curl',n:'Hammer Curl',a:'Çekiç tutuş',m:['Biceps','Ön Kol'],s:3,r:12,w:10,v:'https://www.youtube.com/results?search_query=hammer+curl+form'},
+    {id:'leg_curl',n:'Leg Curl (Hamstring)',a:'Alt: Romanian deadlift',m:['Hamstring'],s:2,r:15,w:30,v:'https://www.youtube.com/results?search_query=leg+curl+form'},
+    {id:'roman_chair',n:'Roman Chair (Hyperextension)',a:'45 derece açılı alet',m:['Alt Sırt','Kalça'],s:3,r:12,w:0,v:'https://www.youtube.com/results?search_query=hyperextension+form'},
+    {id:'plank_b',n:'Yan Plank',a:'Her iki taraf',m:['Yan Core'],s:3,r:20,w:0,v:'https://www.youtube.com/results?search_query=side+plank+form'}
+  ]}
+};
+
+let cur = localStorage.getItem('cur')||'A';
+let data = {};
+let ws=0,wi=null,rt=90,rs=90,ri=null;
+
+function gh() { return JSON.parse(localStorage.getItem('wh')||'[]'); }
+function sh(h) { localStorage.setItem('wh',JSON.stringify(h)); }
+function exh(id) { return gh().filter(s=>s.ex&&s.ex[id]).map(s=>({date:s.date,...s.ex[id]})).slice(-5).reverse(); }
+function lw(id) { const h=exh(id); return h.length?h[0].weight:null; }
+
+function totCal() {
+  let t=0;
+  S[cur].ex.forEach(e=>{
+    const d=data[e.id]||{};
+    const w=parseFloat(d.weight)??e.w;
+    const r=parseInt(d.reps)??e.r;
+    if(d.sets) d.sets.forEach(done=>{ if(done) t+=calPerSet(e.id,w,r); });
+  });
+  return t;
+}
+
+function updCalBar() {
+  document.getElementById('totcal').textContent = totCal();
+}
+
+// Sadece kalori değerlerini güncelle, kartı yeniden oluşturma
+function updCardCals(id) {
+  const e = S[cur].ex.find(x=>x.id===id);
+  if(!e) return;
+  const d = data[id]||{};
+  const w = parseFloat(document.querySelector(`#card-${id} .winp`)?.value) ?? e.w;
+  const r = parseInt(document.querySelector(`#card-${id} .rinp`)?.value) ?? e.r;
+  const c = calPerSet(id, w, r);
+  
+  // Set kalorilerini güncelle
+  document.querySelectorAll(`#card-${id} .sc`).forEach((el,i)=>{
+    const done = d.sets && d.sets[i];
+    el.textContent = (done?'+':'')+c+' kcal';
+  });
+  
+  // Egzersiz toplam kalorisi
+  const doneSets = d.sets ? d.sets.filter(Boolean).length : 0;
+  const cbox = document.querySelector(`#card-${id} .cbox-n`);
+  if(cbox) cbox.textContent = doneSets>0 ? doneSets*c : '—';
+  
+  updCalBar();
+}
+
+function onWChange(id, field, val) {
+  if(!data[id]) data[id]={};
+  data[id][field] = val;
+  updCardCals(id);
+}
+
+function render() {
+  document.getElementById('sb').textContent = `Seans ${cur}`;
+  document.getElementById('dt').textContent = new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('ns').textContent = cur==='A'?'Seans B':'Seans A';
+  
+  const list = document.getElementById('exlist');
+  list.innerHTML='';
+  
+  S[cur].ex.forEach((e,i)=>{
+    const d=data[e.id]||{};
+    const lwd=lw(e.id);
+    const sw=lwd!==null?lwd:e.w;
+    const curW=parseFloat(d.weight)??sw;
+    const curR=parseInt(d.reps)??e.r;
+    const bw=e.w===0;
+    const done=d.sets?d.sets.filter(Boolean).length===e.s:false;
+    const c=calPerSet(e.id,curW,curR);
+    const exCal=d.sets?d.sets.filter(Boolean).length*c:0;
+    const hist=exh(e.id);
+    
+    let histH=hist.length===0
+      ?'<div class="hempty">Henüz kayıt yok</div>'
+      :hist.map(h=>{const sc=h.sets?h.sets.filter(Boolean).length:'?';return`<div class="he"><span class="hd">${h.date}</span><span class="hv">${h.weight||'—'}kg×${h.reps||e.r}tk×${sc}set${h.calories?' · '+h.calories+'kcal':''}</span></div>`;}).join('');
+    
+    let setsH='';
+    for(let j=0;j<e.s;j++){
+      const sd=d.sets&&d.sets[j];
+      setsH+=`<div class="sr"><span class="sl">Set ${j+1}</span><div class="sb${sd?' on':''}" onclick="togSet('${e.id}',${j})">${sd?'✓ Tamamlandı':'Tamamla'}</div><span class="sc">${sd?'+':''}${c} kcal</span></div>`;
+    }
+    
+    const div=document.createElement('div');
+    div.className=`card${done?' done':''}`;
+    div.id=`card-${e.id}`;
+    div.innerHTML=`
+      <div class="ch">
+        <div class="cnum">${done?'✓':i+1}</div>
+        <div class="ci">
+          <div class="cn">${e.n}</div>
+          <div class="ca">${e.a}</div>
+          <div class="ctags">${e.m.map(x=>`<span class="tag tm">${x}</span>`).join('')}${!bw?`<span class="tag ts">Başlangıç: ${sw}kg</span>`:''}<span class="tag tp">${e.s}×${e.r}</span></div>
+        </div>
+        <div class="cbox"><div class="cbox-n">${exCal>0?exCal:'—'}</div><div class="cbox-l">kcal</div></div>
+      </div>
+      <div class="vrow"><a href="${e.v}" target="_blank" class="vlink">▶ Nasıl yapılır</a></div>
+      ${!bw?`<div class="inp-row">
+        <div class="ig"><label class="il">Ağırlık (kg)</label><input class="inp winp" type="number" value="${d.weight??sw}" placeholder="${sw}" oninput="onWChange('${e.id}','weight',this.value)"></div>
+        <div class="ig"><label class="il">Tekrar</label><input class="inp rinp" type="number" value="${d.reps??e.r}" placeholder="${e.r}" oninput="onWChange('${e.id}','reps',this.value)"></div>
+      </div>`:`<div style="padding:8px 12px 0;font-size:11px;color:var(--muted)">Vücut ağırlığı — ${e.r} sn/tekrar</div>`}
+      <div class="sets">${setsH}</div>
+      <div class="hist">
+        <div class="hl"><span>📊 Geçmiş</span><button class="htgl" onclick="togHist('${e.id}')">Göster/Gizle</button></div>
+        <div class="hlist" id="hist-${e.id}">${histH}</div>
+      </div>
+      <div class="note"><input class="noteinp" type="text" placeholder="Not..." value="${d.note||''}" onchange="if(!data['${e.id}'])data['${e.id}']={};data['${e.id}'].note=this.value"></div>`;
+    list.appendChild(div);
+  });
+  updCalBar();
+}
+
+function togSet(id,j) {
+  if(!data[id]) data[id]={};
+  if(!data[id].sets) data[id].sets=[];
+  data[id].sets[j]=!data[id].sets[j];
+  
+  // Sadece o seti güncelle
+  const btn=document.querySelectorAll(`#card-${id} .sb`)[j];
+  if(btn) { btn.classList.toggle('on',!!data[id].sets[j]); btn.textContent=data[id].sets[j]?'✓ Tamamlandı':'Tamamla'; }
+  
+  updCardCals(id);
+  
+  // Kart border'ı güncelle
+  const card=document.getElementById(`card-${id}`);
+  const e=S[cur].ex.find(x=>x.id===id);
+  const allDone=data[id].sets.filter(Boolean).length===e.s;
+  if(card) { card.classList.toggle('done',allDone); const cn=card.querySelector('.cnum'); if(cn) cn.textContent=allDone?'✓':(S[cur].ex.indexOf(e)+1); }
+  
+  if(data[id].sets[j]) startR();
+}
+
+function togHist(id) { document.getElementById(`hist-${id}`)?.classList.toggle('open'); }
+
+function switchS() {
+  cur=cur==='A'?'B':'A';
+  localStorage.setItem('cur',cur);
+  data={};
+  render();
+}
+
+// TIMERS
+function togW() { if(wi){clearInterval(wi);wi=null;}else{wi=setInterval(()=>{ws++;const m=Math.floor(ws/60),s=ws%60;document.getElementById('wtime').textContent=`${m}:${s.toString().padStart(2,'0')}`;},1000);} }
+function rstW() { clearInterval(wi);wi=null;ws=0;document.getElementById('wtime').textContent='0:00'; }
+function setR(v) { rt=parseInt(v);rs=rt;document.getElementById('rl').textContent=v;updRD(); }
+function startR() { clearInterval(ri);rs=rt;ri=setInterval(()=>{rs--;updRD();if(rs<=0){clearInterval(ri);bell();rs=rt;updRD();}},1000); }
+function rstR() { clearInterval(ri);rs=rt;updRD(); }
+function updRD() { const m=Math.floor(rs/60),s=rs%60;document.getElementById('rtime').textContent=`${m}:${s.toString().padStart(2,'0')}`; }
+function bell() { try{const c=new(window.AudioContext||window.webkitAudioContext)();[0,.15,.3].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.setValueAtTime(.3,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.01,c.currentTime+d+.4);o.start(c.currentTime+d);o.stop(c.currentTime+d+.4);});}catch(e){} }
+
+function finish() {
+  const tc=totCal();
+  const comp=S[cur].ex.filter(e=>data[e.id]?.sets?.filter(Boolean).length>0);
+  if(!comp.length){alert('Hiç set tamamlamadın!');return;}
+  const mins=Math.floor(ws/60);
+  const rec={date:new Date().toLocaleDateString('tr-TR'),session:cur,duration:mins,totalCalories:tc,ex:{}};
+  S[cur].ex.forEach(e=>{
+    if(data[e.id]){
+      const d=data[e.id];
+      const w=parseFloat(d.weight)??e.w;
+      const r=parseInt(d.reps)??e.r;
+      const sc=d.sets?d.sets.filter(Boolean).length:0;
+      rec.ex[e.id]={...d,calories:sc*calPerSet(e.id,w,r)};
+    }
+  });
+  const h=gh();h.push(rec);sh(h);
+  cur=cur==='A'?'B':'A';
+  localStorage.setItem('cur',cur);
+  data={};
+  alert(`✓ Kaydedildi!\n${mins} dakika · ${comp.length} egzersiz · ${tc} kcal\nSonraki: Seans ${cur}`);
+  render();
+}
+
+function showT(t) {
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('on',['w','h','s'][i]===t));
+  document.getElementById('wt').style.display=t==='w'?'block':'none';
+  document.getElementById('ht').classList.toggle('on',t==='h');
+  document.getElementById('st').classList.toggle('on',t==='s');
+  if(t==='h') rendH();
+  if(t==='s') rendS();
+}
+
+function rendH() {
+  const h=gh().slice().reverse();
+  const el=document.getElementById('hc');
+  if(!h.length){el.innerHTML='<div class="empty">Henüz antrenman yok.</div>';return;}
+  el.innerHTML=h.map(s=>{
+    const exl=Object.keys(s.ex||{}).map(id=>{
+      const e=[...S.A.ex,...S.B.ex].find(x=>x.id===id);
+      const d=s.ex[id];
+      const sc=d.sets?d.sets.filter(Boolean).length:0;
+      return e?`${e.n}: ${d.weight||'—'}kg×${sc}set${d.calories?' ('+d.calories+'kcal)':''}`:''
+    }).filter(Boolean).join('<br>');
+    return`<div class="wi"><div class="wih"><span class="wid">${s.date}</span><span class="wit">Seans ${s.session}·${s.duration||'?'}dk·🔥${s.totalCalories||'?'}kcal</span></div><div class="wie">${exl||'—'}</div></div>`;
+  }).join('');
+}
+
+function rendS() {
+  const el=document.getElementById('sc');
+  const all=[...S.A.ex,...S.B.ex];
+  const h=gh();
+  if(!h.length){el.innerHTML='<div class="empty">Henüz veri yok.</div>';return;}
+  el.innerHTML=all.map(e=>{
+    const eh=exh(e.id);
+    if(!eh.length) return '';
+    const ws=eh.map(x=>parseFloat(x.weight)).filter(w=>!isNaN(w));
+    const maxW=ws.length?Math.max(...ws):'—';
+    const tc=eh.reduce((s,x)=>s+(x.calories||0),0);
+    return`<div class="si"><div class="sin">${e.n}</div>
+      <div class="sr2"><span class="sl2">Son ağırlık</span><span class="sv">${eh[0].weight||'—'} kg</span></div>
+      <div class="sr2"><span class="sl2">En yüksek</span><span class="sv">${maxW} kg</span></div>
+      <div class="sr2"><span class="sl2">Toplam yakılan</span><span class="sv">${tc} kcal</span></div>
+      <div class="sr2"><span class="sl2">Toplam seans</span><span class="sv">${eh.length}</span></div>
+      <div class="sr2"><span class="sl2">Son tarih</span><span class="sv">${eh[0].date}</span></div>
+    </div>`;
+  }).filter(Boolean).join('');
+}
+
+render();
+</script>
+</body>
+</html>
